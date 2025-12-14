@@ -1,7 +1,7 @@
 import { View, Text, TextInput, StyleSheet, ScrollView } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Ionicons from 'react-native-vector-icons/Ionicons';
+import { Search, Mic } from 'lucide-react-native';
 import ImageCarousel from '../components/ImageCarousel';
 import FoodTypes from '../components/FoodTypes';
 import FastDelivery from '../components/FastDelivery';
@@ -42,8 +42,8 @@ const HomeScreen = () => {
               height: '100%',
             }}
           >
-            <Ionicons name="search" size={22} color={'grey'} />
-            <View
+              <Mic size={22} color="#FF5200" strokeWidth={2.2} />
+              <View
               style={{
                 width: 1,
                 backgroundColor: 'grey',
@@ -51,7 +51,7 @@ const HomeScreen = () => {
                 marginHorizontal: 12,
               }}
             ></View>
-            <Ionicons name="mic" size={22} color={'#FF5200'} />
+         <Search size={22} color="grey" strokeWidth={2} />
           </View>
         </View>
 
@@ -71,7 +71,7 @@ const HomeScreen = () => {
 
         {/* Restaurants to explore */}
         <Text style={styles.foodTypeTitle}>
-          Top 2036 restaurants to explore
+          Top 2025 restaurants to explore
         </Text>
 
         <RestaurantList />

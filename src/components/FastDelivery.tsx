@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import React, { useState } from 'react';
 import { data } from '../data/fastDelivery';
-import FontAwesome from 'react-native-vector-icons/FontAwesome';
+import { Heart ,Star} from 'lucide-react-native';
 import LinearGradient from 'react-native-linear-gradient';
 
 const FastDelivery = () => {
@@ -43,21 +43,23 @@ const FastDelivery = () => {
                     width: '100%',
                   }}
                 >
-                  <Pressable
-                    onPress={() =>
-                      setLikedItems(prev => ({
-                        ...prev,
-                        [item.id]: !prev[item.id],
-                      }))
-                    }
-                    style={styles.heartIconButton}
-                  >
-                    <FontAwesome
-                      name={likedItems[item.id] ? 'heart' : 'heart-o'}
-                      color={likedItems[item.id] ? 'red' : '#fff'}
-                      size={18}
-                    />
-                  </Pressable>
+                <Pressable
+                onPress={() =>
+                  setLikedItems(prev => ({
+                    ...prev,
+                    [item.id]: !prev[item.id],
+                  }))
+                }
+                style={styles.heartIconButton}
+              >
+                <Heart
+                  size={18}
+                  color={likedItems[item.id] ? 'red' : '#fff'}  // outline color
+                  strokeWidth={likedItems[item.id] ? 0 : 2}      // 0 for filled
+                  fill={likedItems[item.id] ? 'red' : 'none'}    // fill the heart when liked
+                />
+              </Pressable>
+
                 </LinearGradient>
                 <LinearGradient
                   colors={['transparent', 'rgba(0,0,0,0.9)']}
@@ -122,7 +124,7 @@ const FastDelivery = () => {
                     marginRight: 4,
                   }}
                 >
-                  <FontAwesome name="star" color={'#fff'} size={10} />
+                 <Star size={10} color="#fff" strokeWidth={2} />
                 </View>
                 <Text
                   style={{

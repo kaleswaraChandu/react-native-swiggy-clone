@@ -8,16 +8,13 @@ import {
 } from 'react-native';
 import React, { useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import FA6 from 'react-native-vector-icons/FontAwesome6';
-import FA5 from 'react-native-vector-icons/FontAwesome5';
-import Ionicons from 'react-native-vector-icons/Ionicons';
+
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { StackParams } from '../navigation/StackNavigator';
 import { RouteProp } from '@react-navigation/native';
-import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import LinearGradient from 'react-native-linear-gradient';
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import { ArrowLeft, MoreVertical, ChevronDown, Star, Sparkles, Percent, Search, Mic, ChevronRight, BookOpen } from 'lucide-react-native';
 import MenuSection from '../components/MenuSection';
 import { Modal, Portal, PaperProvider } from 'react-native-paper';
 import { useSelector } from 'react-redux';
@@ -50,9 +47,9 @@ const MenuScreen = () => {
           <View style={styles.menuHeaderContainer}>
             <View style={styles.navbar}>
               <Pressable onPress={() => navigation.goBack()}>
-                <FA6 name="arrow-left" color={'#fff'} size={22} />
+                <ArrowLeft color="#fff" size={22} />
               </Pressable>
-              <Ionicons name="ellipsis-vertical" size={18} color={'#fff'} />
+              <MoreVertical size={18} color="#fff" />
             </View>
             <View style={styles.menuHeader}>
               <View
@@ -93,10 +90,9 @@ const MenuScreen = () => {
                     >
                       {restaurant.location}
                     </Text>
-                    <Ionicons
-                      name="caret-down-sharp"
+                    <ChevronDown
                       size={16}
-                      color={'grey'}
+                      color="grey"
                     />
                   </View>
                 </View>
@@ -125,7 +121,7 @@ const MenuScreen = () => {
                     >
                       {restaurant.rating}
                     </Text>
-                    <Ionicons name="star" size={12} color={'#fff'} />
+                    <Star size={12} color="#fff" fill="#fff" />
                   </View>
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <Text
@@ -165,15 +161,13 @@ const MenuScreen = () => {
                     marginRight: 8,
                   }}
                 >
-                  <MaterialDesignIcons
-                    name="octagram"
+                  <Sparkles
                     size={44}
-                    color={'#FF5200'}
+                    color="#FF5200"
                   />
-                  <FA5
-                    name="percent"
+                  <Percent
                     size={14}
-                    color={'#fff'}
+                    color="#fff"
                     style={{ position: 'absolute' }}
                   />
                 </View>
@@ -251,7 +245,7 @@ const MenuScreen = () => {
                 height: '100%',
               }}
             >
-              <Ionicons name="search" size={22} color={'grey'} />
+              <Search size={22} color="grey" />
               <View
                 style={{
                   width: 1,
@@ -260,7 +254,7 @@ const MenuScreen = () => {
                   marginHorizontal: 12,
                 }}
               ></View>
-              <Ionicons name="mic" size={22} color={'#FF5200'} />
+              <Mic size={22} color="#FF5200" />
             </View>
           </View>
 
@@ -352,7 +346,7 @@ const MenuScreen = () => {
             { bottom: totalQuantity > 0 ? 100 : 40 },
           ]}
         >
-          <MaterialIcons name="menu-book" color={'#fff'} size={22} />
+          <BookOpen color="#fff" size={22} />
           <Text
             style={{
               fontFamily: 'Poppins-Medium',
@@ -419,7 +413,7 @@ const MenuScreen = () => {
               >
                 View Cart
               </Text>
-              <Ionicons name="chevron-forward" size={20} color={'#fff'} />
+              <ChevronRight size={20} color="#fff" />
             </View>
           </Pressable>
         ) : null}
@@ -446,7 +440,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
-    paddingVertical:10
+    paddingVertical: 10
   },
   menuHeader: {
     backgroundColor: '#fff',

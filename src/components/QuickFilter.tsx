@@ -1,7 +1,6 @@
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import React from 'react';
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
-import FA5 from 'react-native-vector-icons/FontAwesome5';
+import { SlidersHorizontal, ChevronDown } from 'lucide-react-native';
 
 const QuickFilter = () => {
   return (
@@ -17,7 +16,7 @@ const QuickFilter = () => {
           >
             Filter
           </Text>
-          <MaterialDesignIcons name="tune-variant" size={16} />
+          <SlidersHorizontal size={16} />
         </View>
         <View style={styles.filterItemContainer}>
           <Text
@@ -29,7 +28,7 @@ const QuickFilter = () => {
           >
             Sort by
           </Text>
-          <FA5 name="chevron-down" size={14} />
+          <ChevronDown size={14} />
         </View>
         <View style={styles.filterItemContainer}>
           <Text
@@ -76,7 +75,7 @@ const QuickFilter = () => {
           >
             Cuisines
           </Text>
-          <FA5 name="chevron-down" size={14} />
+          <ChevronDown size={14} />
         </View>
       </View>
     </ScrollView>

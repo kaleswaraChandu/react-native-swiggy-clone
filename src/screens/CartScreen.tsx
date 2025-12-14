@@ -12,13 +12,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { StackParams } from '../navigation/StackNavigator';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import FA6 from 'react-native-vector-icons/FontAwesome6';
 import { useSelector } from 'react-redux';
 import { RootState } from '../redux/store';
-import Ionicons from 'react-native-vector-icons/Ionicons';
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import { ChevronDown,Square } from 'lucide-react-native';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useDispatch } from 'react-redux';
-import FontAwesome from 'react-native-vector-icons/FontAwesome';
+import { Minus ,Plus,ArrowLeft} from 'lucide-react-native';
 import Octicons from 'react-native-vector-icons/Octicons';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import {
@@ -71,7 +70,7 @@ const CartScreen = () => {
               }}
             >
               <Pressable onPress={() => navigation.goBack()}>
-                <FA6 name="arrow-left" color={'grey'} size={22} />
+                <ArrowLeft size={22} color="#6B6B6B" strokeWidth={2.2} />
               </Pressable>
               <View style={{ marginLeft: 16 }}>
                 <Text
@@ -121,7 +120,7 @@ const CartScreen = () => {
                     123, Road No 1, Phase 2, Hitech City, Hyderabad, Telangana,
                     India
                   </Text>
-                  <Ionicons name="chevron-down" size={16} color={'#000'} />
+                  <ChevronDown size={16} color="#000" strokeWidth={2} />
                 </View>
               </View>
             </View>
@@ -168,12 +167,13 @@ const CartScreen = () => {
                             marginRight: 5,
                           }}
                         >
-                          <Ionicons
-                            name="square-outline"
-                            color={item.veg ? 'green' : '#D70000'}
-                            size={16}
-                          />
-                          <MaterialDesignIcons
+                         <Square
+                          size={16}
+                          color={item.veg ? 'green' : '#D70000'}
+                          strokeWidth={2}
+                        />
+
+                          <MaterialCommunityIcons
                             name={
                               item.veg ? 'checkbox-blank-circle' : 'triangle'
                             }
@@ -215,11 +215,7 @@ const CartScreen = () => {
                           }}
                           style={{ padding: 8 }}
                         >
-                          <FontAwesome
-                            name="minus"
-                            size={10}
-                            color={'#1ba672'}
-                          />
+                          <Minus size={12} color="#1ba672" strokeWidth={2.2} />
                         </Pressable>
                         <Text
                           style={{
@@ -237,11 +233,7 @@ const CartScreen = () => {
                           }}
                           style={{ padding: 8 }}
                         >
-                          <FontAwesome
-                            name="plus"
-                            size={10}
-                            color={'#1ba672'}
-                          />
+                         <Plus size={12} color="#1ba672" strokeWidth={2.2} /> 
                         </Pressable>
                       </Pressable>
                       <View
@@ -335,7 +327,7 @@ const CartScreen = () => {
                     paddingHorizontal: 10,
                   }}
                 >
-                  <Ionicons name="square-outline" size={18} color={'grey'} />
+                  <Square size={18} color="#9E9E9E" strokeWidth={2.2} />
                   <Text
                     style={{
                       fontSize: 12,
@@ -571,7 +563,7 @@ const CartScreen = () => {
               paddingHorizontal: 20,
               flexDirection: 'row',
               justifyContent: 'space-between',
-              paddingBottom:10,
+              paddingBottom: 10,
               alignItems: 'center',
             }}
           >
@@ -632,7 +624,7 @@ const CartScreen = () => {
             onPress={() => navigation.goBack()}
             style={{ padding: 16 }}
           >
-            <FA6 name="arrow-left" color={'grey'} size={22} />
+            <ArrowLeft size={22} color="#6B6B6B" strokeWidth={2.2} />
           </Pressable>
           <View
             style={{

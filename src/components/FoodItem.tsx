@@ -1,9 +1,7 @@
 import { View, Text, StyleSheet, Image, Pressable } from 'react-native';
 import React, { useEffect, useState } from 'react';
-import Ionicons from 'react-native-vector-icons/Ionicons';
-import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import LinearGradient from 'react-native-linear-gradient';
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
+import { Square, Circle, Triangle, Star, Minus, Plus } from 'lucide-react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   addToCart,
@@ -62,17 +60,25 @@ const FoodItem = ({ item }: MenuItem) => {
             justifyContent: 'center',
           }}
         >
-          <Ionicons
-            name="square-outline"
+          <Square
             color={item.veg ? 'green' : '#D70000'}
             size={20}
           />
-          <MaterialDesignIcons
-            name={item.veg ? 'checkbox-blank-circle' : 'triangle'}
-            color={item.veg ? 'green' : '#D70000'}
-            size={12}
-            style={{ position: 'absolute' }}
-          />
+          {item.veg ? (
+            <Circle
+              color="green"
+              size={12}
+              fill="green"
+              style={{ position: 'absolute' }}
+            />
+          ) : (
+            <Triangle
+              color="#D70000"
+              size={12}
+              fill="#D70000"
+              style={{ position: 'absolute' }}
+            />
+          )}
         </View>
         <Text style={styles.name}>{item.name}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -106,10 +112,10 @@ const FoodItem = ({ item }: MenuItem) => {
               alignItems: 'center',
             }}
           >
-            <Ionicons
-              name="star"
+            <Star
               size={10}
-              color={'green'}
+              color="green"
+              fill="green"
               style={{ marginRight: 3 }}
             />
             <Text
@@ -176,7 +182,7 @@ const FoodItem = ({ item }: MenuItem) => {
             }}
           >
             <Pressable onPress={() => handleDecrease()} style={{ padding: 8 }}>
-              <FontAwesome name="minus" size={16} color={'#1ba672'} />
+              <Minus size={16} color="#1ba672" />
             </Pressable>
             <Text
               style={{
@@ -189,7 +195,7 @@ const FoodItem = ({ item }: MenuItem) => {
               {quantity}
             </Text>
             <Pressable onPress={() => handleIncrease()} style={{ padding: 8 }}>
-              <FontAwesome name="plus" size={16} color={'#1ba672'} />
+              <Plus size={16} color="#1ba672" />
             </Pressable>
           </Pressable>
         ) : (

@@ -5,258 +5,325 @@ import {
   FlatList,
   Image,
   Pressable,
+  Alert,
+  ActivityIndicator,
 } from 'react-native';
-import React, { useState } from 'react';
-// import { data } from '../data/restaurantListings';
-import { restaurant } from '../data/restaurants';
-import FontAwesome from 'react-native-vector-icons/FontAwesome';
-import Ionicons from 'react-native-vector-icons/Ionicons';
+import React, { useEffect, useState, useCallback } from 'react';
+import Geolocation from '@react-native-community/geolocation';
+import { Heart, Star, MoreVertical } from 'lucide-react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
-import { StackParams } from '../navigation/StackNavigator';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { StackParams } from '../navigation/StackNavigator';
+import { fetchAllRestaurants, fetchNearbyRestaurants } from '../api';
 
 const RestaurantList = () => {
+  const navigation =
+    useNavigation<NativeStackNavigationProp<StackParams>>();
+
+  const [restaurants, setRestaurants] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
   const [likedItems, setLikedItems] = useState<Record<string, boolean>>({});
-  const navigation = useNavigation<NativeStackNavigationProp<StackParams>>();
+
+  // --- LOCATION HANDLERS ---
+  
+  // Use useCallback to memoize functions and avoid unnecessary re-renders/warnings
+  const showLocationPopup = useCallback(() => {
+    Alert.alert(
+      'Allow Location?',
+      'Enable location to see nearby restaurants',
+      [
+        { text: 'No', style: 'cancel' },
+        { text: 'Yes', onPress: getLocationAndFetchNearby },
+      ],
+    );
+  }, []); 
+
+  const getLocationAndFetchNearby = useCallback(() => {
+    setLoading(true);
+    Geolocation.getCurrentPosition(
+      async pos => {
+        try {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          console.log("lat,long::",lat,lng);
+          
+          // API call to the backend, which returns sorted data
+          const nearby = await fetchNearbyRestaurants(lat, lng);
+          
+          if (nearby?.length) {
+            setRestaurants(nearby);
+          } else {
+            Alert.alert(
+              'No nearby restaurants',
+              'Showing all restaurants',
+            );
+          }
+        } catch (e) {
+          Alert.alert('Error', 'Failed to load nearby restaurants');
+        } finally {
+          setLoading(false);
+        }
+      },
+      err => {
+        console.log('Location error:', err);
+        Alert.alert('Location Error', 'Could not get location. Showing default list.');
+        setLoading(false);
+      },
+      // Higher accuracy for when the user explicitly agrees
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 1000 } 
+    );
+  }, []); 
+
+  /* ------------------ INITIAL LOAD ------------------ */
+  
+  // Dependencies include the memoized functions to ensure proper scope
+  useEffect(() => {
+    loadAllRestaurants();
+  }, [showLocationPopup, getLocationAndFetchNearby]);
+
+  const loadAllRestaurants = async () => {
+    try {
+      // 1. Fetch all restaurants as a fallback
+      const all = await fetchAllRestaurants();
+      setRestaurants(all);
+    } catch (e) {
+      Alert.alert('Error', 'Unable to fetch restaurants');
+    } finally {
+      setLoading(false);
+      
+      // 2. Perform a QUICK, silent check for existing location permission/data
+      Geolocation.getCurrentPosition(
+        // SUCCESS: Permission is already granted (or just granted)
+        async () => {
+          // If successful, re-fetch the list with location data
+          // We call the full function here, which handles setting loading state correctly
+          await getLocationAndFetchNearby(); 
+        },
+        // ERROR: Permission is not yet granted or denied
+        err => {
+          // Only show the custom popup if we fail to get the location
+          // (which happens if permission is not set)
+          console.log('Initial location permission check failed:', err.code, err.message);
+          
+          // Use a small timeout to ensure the UI has settled after initial load
+          setTimeout(showLocationPopup, 600); 
+        },
+        // IMPORTANT: Use low accuracy and short timeout for this initial check 
+        { enableHighAccuracy: false, timeout: 1000, maximumAge: 0 } 
+      );
+    }
+  };
+
+  /* ------------------ LOADER ------------------ */
+  if (loading) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator size="large" color="#000" />
+      </View>
+    );
+  }
+
+  /* ------------------ UI ------------------ */
   return (
     <View style={styles.container}>
       <FlatList
-        data={restaurant}
-        renderItem={({ item }) => {
-          return (
-            <Pressable
-              onPress={() =>
-                navigation.navigate('Menu', {
-                  restaurant: item,
-                })
-              }
-              style={styles.card}
-            >
-              <View style={{ width: '100%', height: 160, overflow: 'hidden' }}>
-                <Image source={{ uri: item.image }} style={styles.image} />
-                <LinearGradient
-                  colors={['rgba(0,0,0,0.5)', 'transparent']}
-                  style={styles.gradient}
-                />
+        data={restaurants}
+        keyExtractor={item => item.id.toString()}
+        renderItem={({ item }) => (
+          <Pressable
+            onPress={() =>
+              navigation.navigate('Menu', { restaurant: item })
+            }
+            style={styles.card}
+          >
+            <View style={{ height: 160 }}>
+              <Image source={{ uri: item.image }} style={styles.image} />
 
-                <FontAwesome
-                  onPress={() =>
-                    setLikedItems(prev => ({
-                      ...prev,
-                      [item.id]: !prev[item.id],
-                    }))
-                  }
-                  name={likedItems[item.id] ? 'heart' : 'heart-o'}
-                  size={18}
-                  style={styles.heartIcon}
-                  color={likedItems[item.id] ? 'red' : '#fff'}
-                />
+              <LinearGradient
+                colors={['rgba(0,0,0,0.5)', 'transparent']}
+                style={styles.gradient}
+              />
 
-                <Ionicons
-                  name="ellipsis-vertical"
-                  size={20}
-                  color={'#fff'}
-                  style={styles.verticalDots}
-                />
-                <View
-                  style={{
-                    position: 'absolute',
-                    bottom: -2,
-                    right: 0,
-                    height: 30,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    backgroundColor: '#fff',
-                    paddingHorizontal: 10,
-                    borderTopLeftRadius: 10,
-                  }}
-                >
-                  <Text
-                    style={{
-                      color: '#000',
-                      fontFamily: 'Poppins-SemiBold',
-                      paddingVertical: 0,
-                      includeFontPadding: false,
-                    }}
-                  >
-                    {item.time} MINS
-                  </Text>
-                  <LinearGradient
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 0 }}
-                    style={{
-                      position: 'absolute',
-                      bottom: -5,
-                      width: '100%',
-                      height: 8,
-                    }}
-                    colors={['transparent', 'rgba(0,0,0,0.5)', '#000']}
-                  ></LinearGradient>
-                </View>
+              <Heart
+                size={18}
+                style={styles.heartIcon}
+                color={likedItems[item.id] ? 'red' : '#fff'}
+                strokeWidth={likedItems[item.id] ? 0 : 2}
+                fill={likedItems[item.id] ? 'red' : 'none'}
+                onPress={() =>
+                  setLikedItems(prev => ({
+                    ...prev,
+                    [item.id]: !prev[item.id],
+                  }))
+                }
+              />
+
+              <MoreVertical
+                size={20}
+                color="#fff"
+                style={styles.verticalDots}
+              />
+
+              <View style={styles.timeBadge}>
+                <Text style={styles.timeText}>
+                  {item.time} MINS
+                </Text>
               </View>
-              <View style={styles.infoContainer}>
-                <Text style={styles.name}>{item.name}</Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <View
-                    style={{
-                      backgroundColor: 'green',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      width: 12,
-                      height: 12,
-                      borderRadius: 999,
-                      marginRight: 4,
-                    }}
-                  >
-                    <FontAwesome name="star" color={'#fff'} size={8} />
-                  </View>
-                  <Text
-                    style={{
-                      fontSize: 14,
-                      color: '#767676',
-                      marginRight: 2,
-                      fontFamily: 'Poppins-Regular',
-                      includeFontPadding: false,
-                    }}
-                  >
-                    {item.rating}
-                  </Text>
-                  <Text
-                    style={{
-                      fontSize: 14,
-                      color: '#767676',
-                      fontFamily: 'Poppins-Regular',
-                      includeFontPadding: false,
-                    }}
-                  >
-                    ({item.ratings})
-                  </Text>
-                  <Text style={{ marginHorizontal: 2, color: '#767676' }}>
-                    •
-                  </Text>
-                  <Text
-                    style={{
-                      fontSize: 14,
-                      color: '#767676',
-                      marginRight: 5,
-                      fontFamily: 'Poppins-Regular',
-                      includeFontPadding: false,
-                    }}
-                  >
-                    {item.location},
-                  </Text>
-                  <Text
-                    style={{
-                      fontSize: 14,
-                      color: '#767676',
-                      fontFamily: 'Poppins-Regular',
-                      includeFontPadding: false,
-                    }}
-                  >
-                    {item.distance}
-                  </Text>
+            </View>
+
+            <View style={styles.infoContainer}>
+              <Text style={styles.name}>{item.name}</Text>
+
+              <View style={styles.row}>
+                <View style={styles.star}>
+                  <Star size={8} color="#fff" />
                 </View>
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <Text
-                    style={{
-                      fontSize: 14,
-                      color: '#767676',
-                      fontFamily: 'Poppins-Regular',
-                      includeFontPadding: false,
-                    }}
-                  >
-                    {item.cuisines}
-                  </Text>
-                  <Text style={{ marginHorizontal: 4, color: '#767676' }}>
-                    •
-                  </Text>
-                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <Text
-                      style={{
-                        fontSize: 14,
-                        color: '#767676',
-                      }}
-                    >
-                      ₹
-                    </Text>
-                    <Text
-                      style={{
-                        fontFamily: 'Poppins-Regular',
-                        includeFontPadding: false,
-                        fontSize: 14,
-                        color: '#767676',
-                        marginRight: 5,
-                      }}
-                    >
-                      {item.cost_for_two}
-                    </Text>
-                    <Text
-                      style={{
-                        fontFamily: 'Poppins-Regular',
-                        includeFontPadding: false,
-                        fontSize: 14,
-                        color: '#767676',
-                      }}
-                    >
-                      for two
-                    </Text>
-                  </View>
-                </View>
+                <Text style={styles.grayText}>{item.rating}</Text>
+                <Text style={styles.grayText}>
+                  ({item.ratings})
+                </Text>
+                {/* Ensure distance is rendered correctly */}
+                <Text style={styles.dot}>•</Text>
+                <Text style={styles.grayText}>
+                  {item.location}, {item.distance_km ? `${item.distance_km} km` : item.distance}
+                </Text>
               </View>
-            </Pressable>
-          );
-        }}
+
+              <View style={styles.row}>
+                <Text style={styles.grayText}>
+                  {item.cuisines}
+                </Text>
+                <Text style={styles.dot}>•</Text>
+                <Text style={styles.grayText}>
+                  ₹{item.cost_for_two} for two
+                </Text>
+              </View>
+            </View>
+          </Pressable>
+        )}
       />
     </View>
   );
 };
 
+export default RestaurantList;
+
 const styles = StyleSheet.create({
+  /* ---------- COMMON ---------- */
   container: {
-    paddingHorizontal: 20,
+    flex: 1,
+    backgroundColor: '#f4f4f4',
+    paddingHorizontal: 16,
+    paddingTop: 12,
   },
+
+  center: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  dot: {
+    marginHorizontal: 6,
+    color: '#8a8a8a',
+  },
+
+  grayText: {
+    fontSize: 13,
+    color: '#6f6f6f',
+    fontFamily: 'Poppins-Regular',
+    includeFontPadding: false,
+  },
+
+  /* ---------- CARD ---------- */
   card: {
     backgroundColor: '#fff',
-    marginBottom: 20,
     borderRadius: 16,
+    marginBottom: 18,
     overflow: 'hidden',
     elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
   },
+
+  /* ---------- IMAGE ---------- */
   image: {
     width: '100%',
     height: 160,
     resizeMode: 'cover',
   },
-  name: {
-    fontSize: 18,
-    fontFamily: 'Poppins-SemiBold',
-    includeFontPadding: false,
-  },
+
   gradient: {
     position: 'absolute',
     top: 0,
     width: '100%',
-    height: '30%',
+    height: '35%',
   },
 
+  /* ---------- ICONS ---------- */
   heartIcon: {
     position: 'absolute',
-    top: 0,
-    right: 0,
-    paddingTop: 12,
-    marginRight: 40,
+    top: 12,
+    right: 44,
   },
+
   verticalDots: {
     position: 'absolute',
-    top: 0,
-    right: 0,
-    paddingTop: 12,
-    marginRight: 10,
+    top: 12,
+    right: 12,
   },
+
+  /* ---------- TIME BADGE ---------- */
+  timeBadge: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    backgroundColor: '#fff',
+    paddingHorizontal: 10,
+    height: 28,
+    borderTopLeftRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 3,
+  },
+
+  timeText: {
+    fontSize: 12,
+    color: '#000',
+    fontFamily: 'Poppins-SemiBold',
+    includeFontPadding: false,
+  },
+
+  /* ---------- INFO ---------- */
   infoContainer: {
-    padding: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+
+  name: {
+    fontSize: 17,
+    fontFamily: 'Poppins-SemiBold',
+    marginBottom: 4,
+    includeFontPadding: false,
+    color: '#1c1c1c',
+  },
+
+  /* ---------- RATING ---------- */
+  star: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: '#1f8b4c',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 4,
   },
 });
-
-export default RestaurantList;

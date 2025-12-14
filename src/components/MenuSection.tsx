@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import React, { useState } from 'react';
-import Ionicons from 'react-native-vector-icons/Ionicons';
+import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import FoodItem from './FoodItem';
 
 interface MenuItem {
@@ -51,12 +51,14 @@ const MenuSection = ({ item }: MenuCategory) => {
         <Text style={styles.title}>
           {item.name} ({item.items.length})
         </Text>
-        <Ionicons
-          name={
-            categorySelected.includes(item.name) ? 'chevron-down' : 'chevron-up'
-          }
-          size={22}
-        />
+      {
+        categorySelected.includes(item.name) ? (
+          <ChevronDown size={12} color="#000" strokeWidth={2} />
+        ) : (
+          <ChevronUp size={12} color="#000" strokeWidth={2} />
+        )
+      }
+
       </Pressable>
       {categorySelected.includes(item.name)
         ? item.items.map((item, index) => <FoodItem item={item} key={index} />)

@@ -1,6 +1,7 @@
 import { Restaurant } from '../types';
 
-export const restaurant: Restaurant[] = [
+export const restaurant: Restaurant[] = 
+[
   {
     id: '0',
     image:
